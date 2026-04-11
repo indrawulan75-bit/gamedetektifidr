@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detektif Rupiah - Belajar Cinta Bangga Paham</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            overflow: hidden;
+        }
+
+        .aspect-video-container {
+            aspect-ratio: 16 / 9;
+            max-height: 90vh;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; border-color: rgba(239, 68, 68, 1); }
+            50% { opacity: .5; border-color: rgba(239, 68, 68, 0.3); }
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-0 bg-slate-900 transition-all duration-300">
+
+    <!-- Container Utama Game -->
+    <div id="game-container" class="w-screen h-screen bg-white overflow-hidden relative flex flex-col transition-all duration-500">
+        
+        <!-- Header (Akan muncul setelah Start) -->
+        <header id="game-header" class="hidden glass-panel border-b border-slate-200 p-3 flex justify-between items-center z-40 relative">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="showScreen('menu')">
+                <div class="bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-800"></i>
+                </div>
+                <span class="font-black text-slate-800 tracking-tight hidden sm:inline uppercase">Detektif Rupiah</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleMusic()" class="p-2 hover:bg-slate-100 rounded-full">
+                    <i id="music-icon" data-lucide="volume-x" class="w-5 h-5 text-slate-600"></i>
+                </button>
+                <button onclick="toggleFullscreen()" class="p-2 hover:bg-slate-100 rounded-full">
+                    <i data-lucide="maximize" class="w-5 h-5 text-slate-600"></i>
+                </button>
+                <button onclick="showScreen('start')" class="p-2 hover:bg-slate-100 rounded-full">
+                    <i data-lucide="home" class="w-5 h-5 text-slate-600"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Screen: Start -->
+        <section id="screen-start" class="h-full bg-cover bg-center flex flex-col items-center justify-center text-center p-6 relative" style="background-image: url('https://i.imgur.com/gRRV94o.jpeg')">
+            <!-- Tombol Kontrol Kiri Atas -->
+            <div class="absolute top-6 left-6 flex gap-3 z-50">
+                <button onclick="toggleMusic()" class="p-3 bg-slate-900/70 hover:bg-slate-900 text-white rounded-full backdrop-blur-sm transition-all btn-hover border border-white/20 shadow-lg" title="Nyalakan/Matikan Musik">
+                    <i id="music-icon-start" data-lucide="volume-x" class="w-6 h-6"></i>
+                </button>
+                <button onclick="toggleFullscreen()" class="p-3 bg-slate-900/70 hover:bg-slate-900 text-white rounded-full backdrop-blur-sm transition-all btn-hover border border-white/20 shadow-lg" title="Layar Penuh">
+                    <i data-lucide="maximize" class="w-6 h-6"></i>
+                </button>
+                <button onclick="showScreen('profile')" class="p-3 bg-slate-900/70 hover:bg-slate-900 text-white rounded-full backdrop-blur-sm transition-all btn-hover border border-white/20 shadow-lg" title="Profil Pengembang">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Posisi Tombol diubah agar lebih ke kanan -->
+            <div class="absolute bottom-12 right-12 sm:right-32 lg:right-48 transition-all duration-500">
+                <button onclick="showScreen('menu')" class="bg-slate-900 text-white font-black py-4 px-12 rounded-full shadow-2xl btn-hover flex items-center gap-2 text-lg">
+                    MULAI MISI <i data-lucide="chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Screen: Profil Pengembang -->
+        <section id="screen-profile" class="hidden h-full flex flex-col items-center justify-center bg-slate-900 p-6 relative bg-cover bg-center bg-no-repeat" style="background-image: url('https://i.imgur.com/7P3ddCj.png')">
+            <button onclick="showScreen('start')" class="absolute top-6 left-6 p-3 bg-slate-900/50 hover:bg-slate-900 rounded-full transition-all border border-white/30 text-white z-10 backdrop-blur-sm shadow-lg">
+                <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            </button>
+        </section>
+
+        <!-- Screen: Main Menu -->
+        <section id="screen-menu" class="hidden h-full flex flex-col items-center justify-center gap-8 p-6 no-scrollbar overflow-y-auto bg-cover bg-center relative" style="background-image: url('https://i.imgur.com/gYpH1ry.jpeg')">
+            <!-- Overlay diubah menjadi transparan gelap yang lebih tipis agar gambar latar lebih terlihat -->
+            <div class="absolute inset-0 bg-black/30 z-0"></div>
+            <h2 class="text-4xl md:text-5xl font-black text-white drop-shadow-lg z-10 text-center relative mb-2">Pilih Mode Penyelidikan</h2>
+            
+            <!-- Mengubah max-w-sm menjadi max-w-2xl dan gap-3 menjadi gap-6 agar tombol bisa lebih besar -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-2xl z-10 relative">
+                <button onclick="showScreen('investigate')" class="p-8 bg-white/95 backdrop-blur-sm border-4 border-slate-200 rounded-3xl hover:border-red-500 hover:scale-105 transition-all group flex flex-col items-center gap-4 shadow-2xl">
+                    <div class="p-5 bg-red-50 rounded-2xl group-hover:bg-red-500 transition-colors shadow-inner">
+                        <i data-lucide="book-open" class="w-12 h-12 text-red-600 group-hover:text-white"></i>
+                    </div>
+                    <span class="font-black text-2xl text-slate-800">Arsip Bukti</span>
+                </button>
+                <button onclick="showScreen('map')" class="p-8 bg-white/95 backdrop-blur-sm border-4 border-slate-200 rounded-3xl hover:border-blue-500 hover:scale-105 transition-all group flex flex-col items-center gap-4 shadow-2xl">
+                    <div class="p-5 bg-blue-50 rounded-2xl group-hover:bg-blue-500 transition-colors shadow-inner">
+                        <i data-lucide="map" class="w-12 h-12 text-blue-600 group-hover:text-white"></i>
+                    </div>
+                    <span class="font-black text-2xl text-slate-800">Ekspedisi Desa</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Screen: Arsip Bukti (Investigate) -->
+        <section id="screen-investigate" class="hidden h-full p-6 flex flex-col no-scrollbar overflow-y-auto bg-cover bg-center relative" style="background-image: url('https://i.imgur.com/Xd8M1My.png')">
+            <div class="absolute inset-0 bg-white/60 backdrop-blur-sm z-0"></div>
+            
+            <div class="flex justify-between items-center mb-6 z-10 relative">
+                <h3 id="investigate-title" class="text-3xl font-black text-slate-800 drop-shadow-sm">Arsip Rupiah</h3>
+                <button onclick="showScreen('menu')" class="p-2 bg-white rounded-full text-slate-600 hover:text-red-500 shadow-md transition-colors"><i data-lucide="x-circle"></i></button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 flex-1 z-10 relative">
+                <div class="bg-white/80 backdrop-blur-md border border-white rounded-3xl overflow-hidden flex items-center justify-center p-4 shadow-xl">
+                    <img id="investigate-img" src="" class="max-h-full object-contain shadow-lg rounded-lg" alt="Uang">
+                </div>
+                <div class="flex flex-col gap-6 bg-white/80 backdrop-blur-md border border-white p-6 rounded-3xl shadow-xl">
+                    <p id="investigate-desc" class="text-slate-700 font-medium italic leading-relaxed"></p>
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2">Fitur Keamanan Utama:</h4>
+                        <div id="investigate-security" class="grid grid-cols-1 gap-2"></div>
+                    </div>
+                    <div class="mt-auto flex gap-4">
+                        <button id="btn-prev-investigate" onclick="prevInvestigate()" class="flex-1 p-3 bg-white border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-sm"><i data-lucide="chevron-left" class="mx-auto"></i></button>
+                        <button id="btn-next-investigate" onclick="nextInvestigate()" class="flex-1 p-3 bg-slate-800 text-white rounded-xl hover:bg-slate-700 transition-colors shadow-sm"><i data-lucide="chevron-right" class="mx-auto"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen: Map -->
+        <section id="screen-map" class="hidden h-full p-6 flex flex-col items-center justify-center relative bg-cover bg-center bg-no-repeat no-scrollbar overflow-y-auto" style="background-image: url('https://i.imgur.com/Xd8M1My.png')">
+            <div class="absolute inset-0 bg-black/40 z-0"></div>
+            <h2 class="text-3xl font-black mb-8 z-10 relative text-white drop-shadow-lg">Peta Kedaulatan</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-4xl z-10 relative">
+                <!-- Desa Cinta -->
+                <button onclick="startMission('cinta')" class="bg-white p-6 rounded-3xl shadow-md border-b-8 border-slate-200 btn-hover flex flex-col items-center gap-4 group">
+                    <div class="bg-red-50 p-4 rounded-2xl"><i data-lucide="heart" class="w-8 h-8 text-red-600"></i></div>
+                    <span class="font-black text-lg">Desa Cinta</span>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-tighter text-center">Laboratorium 3D & Merawat Rupiah</span>
+                </button>
+                <!-- Desa Bangga -->
+                <button onclick="startMission('bangga')" class="bg-white p-6 rounded-3xl shadow-md border-b-8 border-slate-200 btn-hover flex flex-col items-center gap-4 group">
+                    <div class="bg-blue-50 p-4 rounded-2xl"><i data-lucide="shield-check" class="w-8 h-8 text-blue-600"></i></div>
+                    <span class="font-black text-lg">Desa Bangga</span>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-tighter text-center">Misi Identitas Bangsa</span>
+                </button>
+                <!-- Desa Paham -->
+                <button onclick="startMission('paham')" class="bg-white p-6 rounded-3xl shadow-md border-b-8 border-slate-200 btn-hover flex flex-col items-center gap-4 group">
+                    <div class="bg-green-50 p-4 rounded-2xl"><i data-lucide="shopping-cart" class="w-8 h-8 text-green-600"></i></div>
+                    <span class="font-black text-lg">Desa Paham</span>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-tighter text-center">Simulasi Belanja Supermarket</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Screen: Mission (Cinta - 3D Lab & Merawat) -->
+        <section id="screen-mission-3d" class="hidden h-full flex flex-col bg-cover bg-center relative no-scrollbar overflow-y-auto" style="background-image: url('https://i.imgur.com/X7oOvDO.jpeg')">
+            <!-- Overlay gelap agar gambar tajam namun teks/konten tetap terbaca jelas -->
+            <div class="absolute inset-0 bg-black/40 z-0"></div>
+            
+            <div class="relative z-10 h-full p-6 flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-2">
+                        <button onclick="showScreen('map')" class="p-2 bg-white border border-slate-200 rounded-full text-slate-600 hover:text-red-600 shadow-sm transition-colors" title="Kembali ke Peta"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                        <span id="mission-title-cinta" class="font-bold text-red-600 uppercase text-xs tracking-widest bg-white px-3 py-1.5 rounded-full shadow-sm">DESA CINTA - LAB 3D</span>
+                    </div>
+                    <span class="font-black text-slate-700 bg-white px-3 py-1.5 rounded-full shadow-sm">Skor: <span id="mission-score-3d" class="text-red-600">0</span></span>
+                </div>
+
+                <!-- PHASE 1: Lab 3D -->
+                <div id="phase-3d" class="flex-1 flex flex-col items-center gap-6 pb-10">
+                    <div id="mission-3d-instruction" class="bg-white/95 backdrop-blur-sm p-6 rounded-3xl shadow-lg border border-white/50 text-center w-full max-w-xl">
+                        <p id="instruction-text" class="font-bold text-slate-800 text-lg">Temukan 3 fitur keamanan pada uang di bawah!</p>
+                        <div id="method-selector" class="hidden flex gap-2 justify-center mt-4">
+                            <button onclick="guessMethod('dilihat')" class="bg-slate-100 px-4 py-2 rounded-xl font-bold hover:bg-red-500 hover:text-white transition-colors border border-slate-200 shadow-sm">Dilihat</button>
+                            <button onclick="guessMethod('diraba')" class="bg-slate-100 px-4 py-2 rounded-xl font-bold hover:bg-red-500 hover:text-white transition-colors border border-slate-200 shadow-sm">Diraba</button>
+                            <button onclick="guessMethod('diterawang')" class="bg-slate-100 px-4 py-2 rounded-xl font-bold hover:bg-red-500 hover:text-white transition-colors border border-slate-200 shadow-sm">Diterawang</button>
+                        </div>
+                    </div>
+                    <div class="relative w-full max-w-md aspect-[2/1] bg-slate-200 rounded-xl overflow-hidden border-4 border-white shadow-2xl">
+                        <img src="https://i.imgur.com/TSTAiaL.jpeg" class="w-full h-full object-cover" alt="Scan Money">
+                        <div id="target-watermark" onclick="selectFeature('watermark')" class="absolute top-0 left-0 w-1/4 h-full border-4 border-dashed border-red-500/50 cursor-crosshair feature-pulse"></div>
+                        <div id="target-benang" onclick="selectFeature('benang')" class="absolute top-0 left-1/3 w-4 h-full border-4 border-dashed border-red-500/50 cursor-crosshair feature-pulse"></div>
+                        <div id="target-blindCode" onclick="selectFeature('blindCode')" class="absolute top-1/2 right-0 w-8 h-12 border-4 border-dashed border-red-500/50 cursor-crosshair feature-pulse"></div>
+                    </div>
+                    <button id="btn-next-3d" class="hidden bg-red-600 text-white font-bold py-3 px-10 rounded-full shadow-lg hover:bg-red-500 transition-colors" onclick="finish3D()">Lanjutkan Patroli</button>
+                </div>
+
+                <!-- PHASE 2: Patroli 5 Jangan (Merawat Rupiah) -->
+                <div id="phase-merawat" class="hidden flex-1 flex flex-col items-center justify-center gap-6 w-full pb-10 animate-in slide-in-from-right">
+                    <div class="bg-white/95 backdrop-blur-sm p-6 md:p-8 rounded-3xl shadow-lg border border-white/50 w-full max-w-2xl text-center relative mt-4">
+                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-red-600 text-white p-3 rounded-full border-4 border-white shadow-sm">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-400 mb-2 mt-4 uppercase tracking-wider">Laporan Kasus #<span id="merawat-case-num">1</span></h3>
+                        <p id="merawat-case-text" class="text-xl font-bold text-slate-800 italic">"..."</p>
+                    </div>
+
+                    <h4 class="font-bold text-white drop-shadow-md text-lg mt-2">Tindakan apa yang dilanggar?</h4>
+                    <div id="merawat-options" class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl">
+                        <!-- Options injected here by JS -->
+                    </div>
+
+                    <div id="merawat-feedback" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-sm p-6 rounded-3xl shadow-xl border border-white/50 flex flex-col items-center gap-4 animate-in zoom-in">
+                        <div id="merawat-feedback-icon" class="mb-2"></div>
+                        <p id="merawat-feedback-text" class="text-slate-800 font-bold text-center text-lg leading-relaxed"></p>
+                        <button onclick="nextMerawat()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-10 rounded-full transition-colors w-full sm:w-auto shadow-md">Lanjut</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Screen: Shopping Mission (Paham) -->
+        <section id="screen-mission-shopping" class="hidden h-full flex flex-col bg-cover bg-center relative no-scrollbar overflow-y-auto" style="background-image: url('https://i.imgur.com/h2QK3ND.jpeg')">
+            <!-- Overlay gelap transparan -->
+            <div class="absolute inset-0 bg-black/40 z-0"></div>
+            
+            <div class="relative z-10 h-full p-6 flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-2">
+                        <button onclick="showScreen('map')" class="p-2 bg-white border border-slate-200 rounded-full text-slate-600 hover:text-green-600 shadow-sm transition-colors" title="Kembali ke Peta"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                        <span class="font-bold text-green-600 bg-white px-3 py-1.5 rounded-full shadow-sm uppercase text-xs tracking-widest">DESA PAHAM - SUPERMARKET</span>
+                    </div>
+                    <span class="font-black text-slate-700 bg-white px-3 py-1.5 rounded-full shadow-sm">Budget: <span id="shopping-budget" class="text-green-600">Rp 100.000</span></span>
+                </div>
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 pb-10">
+                    <div class="md:col-span-2 flex flex-col gap-4">
+                        <div class="bg-emerald-600/95 backdrop-blur-sm text-white p-4 rounded-2xl text-sm font-medium shadow-md border border-white/20">
+                            <span id="shopping-scenario-text">Misi: Ibu memintamu membeli Beras dan Minyak Goreng. Atur keranjang belanjamu dengan bijak!</span>
+                        </div>
+                        <div id="product-list" class="grid grid-cols-2 gap-4">
+                            <!-- Produk akan di-inject lewat JavaScript -->
+                        </div>
+                    </div>
+                    <!-- Cart -->
+                    <div class="bg-white/95 backdrop-blur-md rounded-2xl p-4 flex flex-col border border-white/50 shadow-xl h-full">
+                        <h4 class="font-black border-b pb-2 mb-4 flex items-center gap-2 text-slate-800"><i data-lucide="shopping-basket" class="w-4 h-4 text-emerald-500"></i> Keranjang</h4>
+                        <div id="cart-items" class="flex-1 overflow-y-auto flex flex-col gap-2 no-scrollbar">
+                            <p class="text-xs text-slate-400 italic text-center mt-4">Belum ada barang...</p>
+                        </div>
+                        <div class="mt-4 pt-4 border-t">
+                            <div class="flex justify-between font-black mb-4 text-slate-800">
+                                <span>Total</span>
+                                <span id="cart-total" class="text-emerald-600">Rp 0</span>
+                            </div>
+                            <button onclick="checkoutShopping()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-emerald-600 transition-colors shadow-md hover:-translate-y-1">Bayar di Kasir</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Modal -->
+            <div id="shopping-feedback" class="hidden absolute inset-0 bg-white/95 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center z-50 animate-in fade-in duration-300">
+                <div id="feedback-icon" class="mb-4"></div>
+                <h2 id="feedback-title" class="text-2xl font-black mb-4"></h2>
+                <p id="feedback-message" class="mb-8 text-slate-600 max-w-sm"></p>
+                <button id="shopping-feedback-btn" onclick="nextShoppingMission()" class="bg-slate-900 hover:bg-slate-800 text-white px-10 py-3 rounded-full font-bold shadow-lg transition-transform hover:-translate-y-1">Lanjut</button>
+            </div>
+        </section>
+
+        <!-- Screen: Quiz (Bangga) -->
+        <section id="screen-mission-quiz" class="hidden h-full flex flex-col bg-cover bg-center relative no-scrollbar overflow-y-auto" style="background-image: url('https://i.imgur.com/923uGFq.jpeg')">
+            <div class="absolute inset-0 bg-black/40 z-0"></div>
+            
+            <div class="relative z-10 h-full p-6 flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-2">
+                        <button onclick="showScreen('map')" class="p-2 bg-white border border-slate-200 rounded-full text-slate-600 hover:text-blue-600 shadow-sm transition-colors" title="Kembali ke Peta"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                        <span class="font-bold text-blue-600 bg-white px-3 py-1.5 rounded-full shadow-sm uppercase text-xs tracking-widest">DESA BANGGA - EVALUASI</span>
+                    </div>
+                    <span class="font-black text-slate-700 bg-white px-3 py-1.5 rounded-full shadow-sm">Skor: <span id="mission-score-quiz" class="text-blue-600">0</span></span>
+                </div>
+                <div class="flex-1 flex flex-col items-center justify-center">
+                    <!-- Ukuran kotak diubah dari max-w-2xl menjadi max-w-lg, p-8 menjadi p-6, dan ditambah sedikit transparansi bg-white/90 -->
+                    <div class="bg-white/90 backdrop-blur-md p-6 rounded-3xl shadow-lg border border-white/50 w-full max-w-lg">
+                        <h3 id="quiz-question" class="text-lg font-bold text-center mb-6 text-slate-800"></h3>
+                        <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+                    </div>
+                    <!-- Kotak penjelasan juga dikecilkan agar serasi -->
+                    <div id="quiz-explanation" class="hidden mt-4 p-5 bg-blue-600/95 backdrop-blur-md text-white rounded-3xl max-w-lg w-full flex flex-col gap-3 animate-in slide-in-from-bottom shadow-lg">
+                        <p id="explanation-text" class="text-sm font-medium"></p>
+                        <button onclick="nextQuestion()" class="bg-white text-blue-600 py-2.5 rounded-xl font-black shadow-sm hover:scale-105 transition-transform">Lanjut</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen: Final Result -->
+        <section id="screen-result" class="hidden h-full flex flex-col items-center justify-center bg-slate-900 text-white p-6">
+            <div class="w-32 h-32 bg-white/10 rounded-full flex items-center justify-center mb-6 animate-bounce">
+                <i data-lucide="check-circle-2" class="w-16 h-16 text-green-500"></i>
+            </div>
+            <h2 class="text-4xl font-black mb-2">Misi Selesai!</h2>
+            <p id="result-message" class="text-slate-400 mb-8">Penyelidikan luar biasa, Detektif!</p>
+            <div class="text-6xl font-black mb-12 flex items-baseline gap-2">
+                <span id="final-score">0</span>
+                <span class="text-xl text-slate-500">POIN</span>
+            </div>
+            <button onclick="showScreen('menu')" class="bg-white text-slate-900 px-12 py-4 rounded-full font-black hover:scale-105 transition-all shadow-xl">KEMBALI KE MENU</button>
+        </section>
+
+        <!-- Audio Background -->
+        <audio id="bg-music" loop>
+            <source src="https://github.com/indrawulan75-bit/musik-game-detektif/raw/refs/heads/main/viacheslavstarostin-mystery-detective-investigation-music-473843.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // --- DATA GAME & LOGIC ---
+        const RUPIAH_DATA = [
+            { id: 0, value: "100.000", figures: "Soekarno & Hatta", imageUrl: "https://i.imgur.com/9BaX7w8.jpeg", description: "Pecahan tertinggi Rupiah. Menampilkan Proklamator Bangsa Indonesia.", security: ["Tanda Air", "Tinta Berubah Warna", "Fitur Taktil"] },
+            { id: 1, value: "50.000", figures: "Ir. H. Djuanda", imageUrl: "https://i.imgur.com/TSTAiaL.jpeg", description: "Menampilkan tokoh pemersatu laut Indonesia melalui Deklarasi Djuanda.", security: ["Benang Pengaman", "Rectoverso", "Gambar Tersembunyi"] },
+            { id: 2, value: "20.000", figures: "Dr. G.S.S.J. Ratulangi", imageUrl: "https://i.imgur.com/niEDU0K.jpeg", description: "Pecahan hijau yang menampilkan pahlawan dari Sulawesi Utara.", security: ["Tanda Air", "Benang Pengaman", "Mikroteks"] },
+            { id: 3, value: "10.000", figures: "Frans Kaisiepo", imageUrl: "https://i.imgur.com/qzOK9lp.jpeg", description: "Pecahan uang kertas dengan warna dominan ungu. Menampilkan pahlawan nasional dari Papua.", security: ["Tanda Air", "Benang Pengaman", "Cetak Intaglio"] },
+            { id: 4, value: "5.000", figures: "Dr. K.H. Idham Chalid", imageUrl: "https://i.imgur.com/EeSeomk.jpeg", description: "Pecahan uang kertas dengan warna dominan cokelat. Menampilkan tokoh ulama dan politikus Indonesia.", security: ["Tanda Air", "Benang Pengaman", "Mikroteks"] },
+            { id: 5, value: "2.000", figures: "Mohammad Hoesni Thamrin", imageUrl: "https://i.imgur.com/iADA3RM.jpeg", description: "Pecahan uang kertas dengan warna dominan abu-abu. Menampilkan pahlawan nasional dari Betawi.", security: ["Tanda Air", "Benang Pengaman"] },
+            { id: 6, value: "1.000 (Kertas)", figures: "Tjut Meutia", imageUrl: "https://i.imgur.com/dKRF5vL.jpeg", description: "Pecahan uang kertas bernilai seribu rupiah. Menampilkan pahlawan nasional wanita dari Aceh.", security: ["Tanda Air", "Benang Pengaman"] },
+            { id: 7, value: "1.000 (Logam)", figures: "Mr. I Gusti Ketut Pudja", imageUrl: "https://i.imgur.com/GBXlF19.png", description: "Uang logam emisi berbahan nikel. Lebih awet dan tahan lama dalam peredaran.", security: ["Relief Teks Jelas", "Sisi Bergerigi (Milled)"] },
+            { id: 8, value: "500 (Logam)", figures: "Letjen TNI T.B. Simatupang", imageUrl: "https://i.imgur.com/632w9x4.png", description: "Uang logam berbahan aluminium. Sangat ringan dan efisien untuk transaksi kecil.", security: ["Relief Gambar Pahlawan", "Sisi Rata (Plain)"] }
+        ];
+
+        const QUIZ_BANGGA = [
+            { 
+                question: "Mengapa kita harus bangga menggunakan uang Rupiah dalam setiap transaksi di dalam negeri?",
+                options: ["Karena desainnya paling bagus", "Karena Rupiah adalah simbol kedaulatan bangsa", "Karena bisa ditukar secara gratis", "Karena bahan pembuatannya sangat mahal"],
+                correct: 1,
+                explanation: "Tepat! Rupiah bukan sekadar alat tukar, melainkan identitas dan simbol kedaulatan negara Republik Indonesia."
+            },
+            { 
+                question: "Pecahan uang Rupiah manakah yang menampilkan keindahan Taman Nasional Komodo sebagai wujud kebanggaan alam kita?",
+                options: ["Rp 100.000", "Rp 50.000", "Rp 20.000", "Rp 10.000"],
+                correct: 1,
+                explanation: "Uang Rp 50.000 menampilkan Tari Legong dan Taman Nasional Komodo sebagai wujud kebanggaan kekayaan alam Indonesia."
+            },
+            { 
+                question: "Saat berlibur di daerah perbatasan Indonesia dengan negara tetangga, sikap 'Bangga Rupiah' yang benar adalah...",
+                options: ["Menggunakan mata uang asing agar terlihat keren", "Menerima kembalian dalam mata uang asing saja", "Tetap bertransaksi menggunakan mata uang Rupiah", "Membayar dengan sistem barter barang"],
+                correct: 2,
+                explanation: "Kita wajib menggunakan Rupiah untuk semua transaksi di seluruh wilayah NKRI, termasuk di daerah perbatasan."
+            },
+            { 
+                question: "Sebagai bentuk penghormatan tertinggi kepada proklamator bangsa, Ir. Soekarno dan Drs. Mohammad Hatta diabadikan pada pecahan uang...",
+                options: ["Rp 20.000", "Rp 50.000", "Rp 100.000", "Semua pecahan"],
+                correct: 2,
+                explanation: "Sebagai penghargaan tertinggi, duo proklamator ditempatkan pada pecahan uang tertinggi yaitu Rp 100.000."
+            },
+            { 
+                question: "Jika ada wisatawan asing yang ingin berbelanja di tokomu menggunakan Dolar, apa sikap yang mencerminkan Bangga Rupiah?",
+                options: ["Menerimanya dan memberikan diskon", "Menolaknya dengan kasar dan mengusirnya", "Menerima tapi memberikan kembalian pakai permen", "Menyarankan mereka menukar uang di Money Changer resmi"],
+                correct: 3,
+                explanation: "Transaksi di wilayah Indonesia wajib menggunakan Rupiah. Wisatawan asing harus diarahkan untuk menukar mata uang mereka terlebih dahulu."
+            },
+            { 
+                question: "Setiap lembar uang Rupiah menceritakan kekayaan Nusantara. Selain Pahlawan Nasional, unsur apa yang selalu ada di bagian belakang uang kertas emisi baru?",
+                options: ["Gedung pencakar langit dan jalan tol", "Kendaraan tradisional dan makanan khas", "Tari daerah dan pemandangan alam", "Senjata tradisional dan alat musik"],
+                correct: 2,
+                explanation: "Rupiah adalah etalase kekayaan bangsa. Bagian belakang selalu menampilkan paduan pesona Tari Daerah dan Pemandangan Alam."
+            },
+            { 
+                question: "Pencantuman gambar lambang negara 'Garuda Pancasila' pada setiap lembar dan keping Rupiah menunjukkan bahwa Rupiah adalah...",
+                options: ["Hiasan semata agar uang tidak terlihat kosong", "Identitas resmi dan kedaulatan NKRI", "Tanda bahwa uang dicetak oleh perusahaan asing", "Simbol bahwa uang itu bisa dibawa ke luar negeri bebas"],
+                correct: 1,
+                explanation: "Lambang Garuda Pancasila menegaskan bahwa Rupiah adalah simbol kedaulatan negara yang patut dan wajib kita banggakan."
+            },
+            { 
+                question: "Tari Topeng Betawi dipasangkan dengan pesona alam Raja Ampat Papua, kebanggaan ini dapat kamu temukan pada pecahan uang...",
+                options: ["Rp 10.000", "Rp 20.000", "Rp 50.000", "Rp 100.000"],
+                correct: 3,
+                explanation: "Keindahan Raja Ampat dan kemeriahan Tari Topeng Betawi menghiasi bagian belakang uang pecahan Rp 100.000."
+            },
+            { 
+                question: "Salah satu cara sederhana menunjukkan rasa bangga terhadap Rupiah sebagai seorang pelajar adalah...",
+                options: ["Menjual uang Rupiah kuno dengan harga yang mahal", "Mempelajari sejarah pahlawan yang gambarnya ada di uang Rupiah", "Mengkoleksi uang asing sebanyak-banyaknya", "Mencoret-coret uang untuk menuliskan cita-cita masa depan"],
+                correct: 1,
+                explanation: "Mempelajari sosok pahlawan, tarian, dan alam yang diabadikan pada uang Rupiah menunjukkan rasa bangga dan cinta terhadap sejarah bangsa."
+            },
+            { 
+                question: "Undang-Undang yang mengatur bahwa Rupiah merupakan satu-satunya alat pembayaran yang sah (legal tender) di wilayah NKRI adalah...",
+                options: ["Undang-Undang Mata Uang", "Peraturan Desa", "Tata Tertib Bank", "Undang-Undang Hak Cipta"],
+                correct: 0,
+                explanation: "Penggunaan Rupiah sebagai satu-satunya alat pembayaran yang sah dilindungi dan diwajibkan oleh Undang-Undang Nomor 7 Tahun 2011 tentang Mata Uang."
+            }
+        ];
+
+        // --- Data Kasus Merawat Rupiah (5 Jangan) ---
+        const MERAWAT_CASES = [
+            {
+                text: "Seorang kasir minimarket menyatukan beberapa lembar uang menggunakan alat penjepit besi (staples) agar tidak tercecer.",
+                options: [
+                    { text: "Jangan Distapler", icon: "paperclip", correct: true },
+                    { text: "Jangan Dilipat", icon: "file", correct: false },
+                    { text: "Jangan Dicoret", icon: "pen-tool", correct: false }
+                ],
+                explanation: "Uang tidak boleh distapler karena akan melubangi dan merusak serat kertas. Sebaiknya gunakan klip kertas atau karet gelang yang lebih aman."
+            },
+            {
+                text: "Siswa sekolah iseng menuliskan nomor telepon temannya dengan pulpen di atas selembar uang pecahan Rp 20.000.",
+                options: [
+                    { text: "Jangan Diremas", icon: "hand", correct: false },
+                    { text: "Jangan Dicoret", icon: "pen-tool", correct: true },
+                    { text: "Jangan Dibasahi", icon: "droplets", correct: false }
+                ],
+                explanation: "Mencoret uang akan menghilangkan nilai estetikanya, melanggar aturan menjaga kedaulatan Rupiah, dan membuatnya tidak layak edar."
+            },
+            {
+                text: "Seorang pedagang pasar yang terburu-buru memasukkan uang kembalian ke dalam saku celananya secara asal hingga menggumpal.",
+                options: [
+                    { text: "Jangan Dibasahi", icon: "droplets", correct: false },
+                    { text: "Jangan Distapler", icon: "paperclip", correct: false },
+                    { text: "Jangan Diremas", icon: "hand", correct: true }
+                ],
+                explanation: "Meremas uang akan mematahkan serat kertas, meninggalkan bekas lipatan permanen, dan sangat mempercepat kerusakan fisik uang."
+            }
+        ];
+
+        // --- Data Misi Simulasi Berbelanja Bijak ---
+        const SHOPPING_MISSIONS = [
+            {
+                title: "Kebutuhan vs Keinginan",
+                scenario: "Ibu memintamu membeli Beras dan Minyak Goreng. Atur keranjang belanjamu dengan bijak!",
+                budget: 100000,
+                products: [
+                    { id: 'beras', name: 'Beras Premium 5kg', price: 60000, img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300&h=300&fit=crop' },
+                    { id: 'minyak', name: 'Minyak Goreng 2L', price: 25000, img: 'https://i.imgur.com/Oc6td63.jpeg' },
+                    { id: 'robot', name: 'Mainan Robot', price: 40000, img: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=300&h=300&fit=crop' },
+                    { id: 'cokelat', name: 'Cokelat Impor', price: 20000, img: 'https://i.imgur.com/xOqwE6Y.jpeg' }
+                ],
+                evaluate: (cart) => {
+                    const total = cart.reduce((sum, item) => sum + item.price, 0);
+                    const hasBeras = cart.some(i => i.id === 'beras');
+                    const hasMinyak = cart.some(i => i.id === 'minyak');
+                    if (total > 100000) return { pass: false, title: "Budget Terlampaui!", msg: "Uangmu tidak cukup. Kurangi barang keinginanmu." };
+                    if (!hasBeras || !hasMinyak) return { pass: false, title: "Pesanan Salah!", msg: "Kamu melupakan KEBUTUHAN utama (Beras & Minyak)." };
+                    return { pass: true, title: "Detektif Bijak!", msg: "Hebat! Kamu mengutamakan kebutuhan pokok dibanding sekadar keinginan." };
+                }
+            },
+            {
+                title: "Dukung Produk Lokal",
+                scenario: "Kamu butuh camilan buah segar. Mari dukung perputaran ekonomi dengan membeli produk petani lokal!",
+                budget: 50000,
+                products: [
+                    { id: 'pisang', name: 'Pisang Barangan Lokal', price: 15000, img: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=300&h=300&fit=crop' },
+                    { id: 'jeruk', name: 'Jeruk Bali Asli', price: 20000, img: 'https://images.unsplash.com/photo-1580052614034-c55d20bfee3b?w=300&h=300&fit=crop' },
+                    { id: 'apel', name: 'Apel Impor Premium', price: 40000, img: 'https://i.imgur.com/sKdirDv.jpeg' },
+                    { id: 'anggur', name: 'Anggur Impor', price: 45000, img: 'https://i.imgur.com/J9kWjyN.jpeg' }
+                ],
+                evaluate: (cart) => {
+                    const total = cart.reduce((sum, item) => sum + item.price, 0);
+                    const hasImport = cart.some(i => i.id === 'apel' || i.id === 'anggur');
+                    if (cart.length === 0) return { pass: false, title: "Keranjang Kosong!", msg: "Ayo beli buah untuk camilanmu." };
+                    if (total > 50000) return { pass: false, title: "Budget Terlampaui!", msg: "Uang saku mu tidak cukup." };
+                    if (hasImport) return { pass: false, title: "Kurang Tepat!", msg: "Kamu memilih produk impor. Padahal buah lokal lebih segar dan murah. Coba lagi!" };
+                    return { pass: true, title: "Bangga Rupiah!", msg: "Tepat sekali! Membeli produk lokal membantumu hemat dan langsung menyejahterakan petani Indonesia." };
+                }
+            },
+            {
+                title: "Pay Yourself First (Menabung)",
+                scenario: "Kamu sangat butuh Buku Tulis sekolah. Belanjalah secukupnya agar dari Rp 50.000 bisa disisihkan untuk DITABUNG!",
+                budget: 50000,
+                products: [
+                    { id: 'buku', name: 'Paket Buku Tulis', price: 15000, img: 'https://i.imgur.com/EuJ9Gqe.jpeg' },
+                    { id: 'pulpen', name: 'Set Pulpen', price: 10000, img: 'https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=300&h=300&fit=crop' },
+                    { id: 'kopi', name: 'Es Kopi Kekinian', price: 30000, img: 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?w=300&h=300&fit=crop' },
+                    { id: 'burger', name: 'Burger Jumbo', price: 35000, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=300&fit=crop' }
+                ],
+                evaluate: (cart) => {
+                    const total = cart.reduce((sum, item) => sum + item.price, 0);
+                    const hasBuku = cart.some(i => i.id === 'buku');
+                    if (cart.length === 0) return { pass: false, title: "Keranjang Kosong!", msg: "Kamu butuh buku tulis, ayo beli!" };
+                    if (total > 50000) return { pass: false, title: "Budget Terlampaui!", msg: "Uangmu tidak cukup!" };
+                    if (!hasBuku) return { pass: false, title: "Prioritas Salah!", msg: "Kamu jajan hal lain dan melupakan Buku Tulis yang sangat kamu butuhkan hari ini." };
+                    if (total >= 40000) return { pass: false, title: "Terlalu Boros!", msg: "Kamu membeli buku, tapi uangmu nyaris habis untuk jajan keinginan. Kamu gagal menyisihkan uang (menabung)." };
+                    return { pass: true, title: "Paham Rupiah!", msg: `Pintar! Kamu membeli kebutuhan dan menyisihkan Rp ${(50000 - total).toLocaleString('id-ID')} untuk ditabung!` };
+                }
+            }
+        ];
+
+        let currentScreen = 'start';
+        let currentInvestigateIdx = 0;
+        let score = 0;
+        let foundFeatures = [];
+        let activeFeatureId = null;
+        let currentMerawatIdx = 0;
+        let currentBanggaIdx = 0;
+        let currentShoppingIdx = 0;
+        let shoppingCart = [];
+        let isMusicPlaying = false;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('game-header').classList.remove('hidden');
+            
+            const container = document.getElementById('game-container');
+            const body = document.body;
+            
+            // Menambahkan 'mission-shopping' agar layar Desa Paham tampil Fullscreen
+            if (screenId === 'start' || screenId === 'profile' || screenId === 'menu' || screenId === 'investigate' || screenId === 'map' || screenId === 'mission-3d' || screenId === 'mission-quiz' || screenId === 'mission-shopping') {
+                if (screenId === 'start' || screenId === 'profile') {
+                    document.getElementById('game-header').classList.add('hidden');
+                }
+                body.classList.remove('sm:p-4');
+                container.classList.remove('w-full', 'max-w-5xl', 'aspect-video-container', 'sm:rounded-2xl', 'border-4', 'border-slate-800', 'shadow-2xl');
+                container.classList.add('w-screen', 'h-screen');
+            } else {
+                body.classList.add('sm:p-4');
+                container.classList.remove('w-screen', 'h-screen');
+                container.classList.add('w-full', 'max-w-5xl', 'aspect-video-container', 'sm:rounded-2xl', 'border-4', 'border-slate-800', 'shadow-2xl');
+            }
+
+            const target = document.getElementById(`screen-${screenId}`);
+            if (target) {
+                target.classList.remove('hidden');
+                currentScreen = screenId;
+            }
+
+            if (screenId === 'investigate') updateInvestigateUI();
+            if (screenId === 'result') document.getElementById('final-score').innerText = score;
+            lucide.createIcons();
+        }
+
+        function updateInvestigateUI() {
+            const data = RUPIAH_DATA[currentInvestigateIdx];
+            document.getElementById('investigate-title').innerText = `Pecahan Rp ${data.value}`;
+            document.getElementById('investigate-img').src = data.imageUrl;
+            document.getElementById('investigate-desc').innerText = `"${data.description}"`;
+            const secContainer = document.getElementById('investigate-security');
+            secContainer.innerHTML = data.security.map(s => `
+                <div class="bg-white border p-3 rounded-xl flex items-center gap-3 text-sm font-medium">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-green-500"></i> ${s}
+                </div>
+            `).join('');
+            document.getElementById('btn-prev-investigate').disabled = currentInvestigateIdx === 0;
+            document.getElementById('btn-next-investigate').disabled = currentInvestigateIdx === RUPIAH_DATA.length - 1;
+            lucide.createIcons();
+        }
+
+        function nextInvestigate() { if (currentInvestigateIdx < RUPIAH_DATA.length-1) { currentInvestigateIdx++; updateInvestigateUI(); } }
+        function prevInvestigate() { if (currentInvestigateIdx > 0) { currentInvestigateIdx--; updateInvestigateUI(); } }
+
+        function startMission(village) {
+            score = 0;
+            if (village === 'cinta') {
+                foundFeatures = [];
+                activeFeatureId = null;
+                document.getElementById('mission-score-3d').innerText = "0";
+                
+                // Menyiapkan visibilitas fase permainan
+                document.getElementById('phase-3d').classList.remove('hidden');
+                document.getElementById('phase-merawat').classList.add('hidden');
+                document.getElementById('mission-title-cinta').innerText = "DESA CINTA - LAB 3D";
+                
+                document.getElementById('btn-next-3d').classList.add('hidden');
+                document.getElementById('method-selector').classList.add('hidden');
+                document.getElementById('instruction-text').innerText = "Temukan 3 fitur keamanan pada uang di bawah!";
+                ['watermark', 'benang', 'blindCode'].forEach(id => {
+                    const el = document.getElementById(`target-${id}`);
+                    el.classList.remove('bg-green-500/30', 'hidden');
+                    el.classList.add('feature-pulse');
+                });
+                showScreen('mission-3d');
+            } else if (village === 'paham') {
+                currentShoppingIdx = 0;
+                shoppingCart = [];
+                loadShoppingMission();
+                document.getElementById('shopping-feedback').classList.add('hidden');
+                showScreen('mission-shopping');
+            } else if (village === 'bangga') {
+                currentBanggaIdx = 0;
+                document.getElementById('mission-score-quiz').innerText = score;
+                loadQuiz();
+                showScreen('mission-quiz');
+            }
+        }
+
+        function selectFeature(featureId) {
+            if (foundFeatures.includes(featureId)) return;
+            activeFeatureId = featureId;
+            document.getElementById('method-selector').classList.remove('hidden');
+            document.getElementById('instruction-text').innerText = `Bagaimana cara mendeteksi bagian ini?`;
+        }
+
+        function guessMethod(method) {
+            const map = { watermark: 'diterawang', benang: 'dilihat', blindCode: 'diraba' };
+            if (method === map[activeFeatureId]) {
+                foundFeatures.push(activeFeatureId);
+                const targetEl = document.getElementById(`target-${activeFeatureId}`);
+                targetEl.classList.remove('feature-pulse');
+                targetEl.classList.add('bg-green-500/30');
+                score += 10;
+                document.getElementById('mission-score-3d').innerText = score;
+                document.getElementById('method-selector').classList.add('hidden');
+                document.getElementById('instruction-text').innerText = "Benar! Lanjutkan mencari fitur lain.";
+                if (foundFeatures.length === 3) {
+                    document.getElementById('btn-next-3d').classList.remove('hidden');
+                    document.getElementById('instruction-text').innerText = "Luar biasa! Semua fitur ditemukan.";
+                }
+            } else {
+                document.getElementById('instruction-text').innerText = "Salah teknik! Coba lagi.";
+            }
+        }
+
+        function finish3D() { 
+            // Transisi dari Fase 3D ke Fase Merawat Rupiah
+            document.getElementById('phase-3d').classList.add('hidden');
+            document.getElementById('phase-merawat').classList.remove('hidden');
+            document.getElementById('mission-title-cinta').innerText = "DESA CINTA - PATROLI 5 JANGAN";
+            currentMerawatIdx = 0;
+            loadMerawatCase();
+        }
+
+        // --- Logika Fase Merawat Rupiah (Klinik 5 Jangan) ---
+        function loadMerawatCase() {
+            const currentCase = MERAWAT_CASES[currentMerawatIdx];
+            document.getElementById('merawat-case-num').innerText = currentMerawatIdx + 1;
+            document.getElementById('merawat-case-text').innerText = `"${currentCase.text}"`;
+            
+            document.getElementById('merawat-feedback').classList.add('hidden');
+            document.getElementById('merawat-options').classList.remove('hidden');
+
+            document.getElementById('merawat-options').innerHTML = currentCase.options.map((opt, i) => `
+                <button onclick="checkMerawat(${i})" class="bg-white/95 p-4 rounded-2xl border-b-4 border-slate-200 hover:border-red-400 hover:-translate-y-1 transition-all flex flex-col items-center gap-3 group shadow-sm backdrop-blur-sm">
+                    <div class="p-3 bg-slate-50 rounded-full group-hover:bg-red-50 transition-colors">
+                        <i data-lucide="${opt.icon}" class="w-6 h-6 text-slate-600 group-hover:text-red-600"></i>
+                    </div>
+                    <span class="font-black text-slate-700 group-hover:text-red-600">${opt.text}</span>
+                </button>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function checkMerawat(selectedIdx) {
+            const currentCase = MERAWAT_CASES[currentMerawatIdx];
+            const isCorrect = currentCase.options[selectedIdx].correct;
+            
+            document.getElementById('merawat-options').classList.add('hidden');
+            document.getElementById('merawat-feedback').classList.remove('hidden');
+
+            const fbIcon = document.getElementById('merawat-feedback-icon');
+            const fbText = document.getElementById('merawat-feedback-text');
+
+            if (isCorrect) {
+                score += 20;
+                document.getElementById('mission-score-3d').innerText = score;
+                fbIcon.innerHTML = '<div class="bg-green-100 p-4 rounded-full"><i data-lucide="check-circle-2" class="w-12 h-12 text-green-500"></i></div>';
+                fbText.innerHTML = `<span class="text-green-600 font-black block mb-2 text-xl">Analisis Tepat!</span> ${currentCase.explanation}`;
+            } else {
+                fbIcon.innerHTML = '<div class="bg-red-100 p-4 rounded-full"><i data-lucide="x-circle" class="w-12 h-12 text-red-500"></i></div>';
+                fbText.innerHTML = `<span class="text-red-600 font-black block mb-2 text-xl">Analisis Keliru!</span> ${currentCase.explanation}`;
+            }
+            lucide.createIcons();
+        }
+
+        function nextMerawat() {
+            if (currentMerawatIdx < MERAWAT_CASES.length - 1) {
+                currentMerawatIdx++;
+                loadMerawatCase();
+            } else {
+                showScreen('result');
+            }
+        }
+
+        function addToCart(id, name, price) {
+            shoppingCart.push({ id, name, price });
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            if (shoppingCart.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 italic text-center mt-4">Belum ada barang...</p>';
+            } else {
+                container.innerHTML = shoppingCart.map((item, idx) => `
+                    <div class="text-xs bg-slate-50 p-2 rounded-lg flex justify-between items-center group">
+                        <span class="font-medium">${item.name}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-500">Rp ${item.price.toLocaleString('id-ID')}</span>
+                            <button onclick="removeFromCart(${idx})" class="text-red-400 hover:text-red-600"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            const total = shoppingCart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('cart-total').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            lucide.createIcons();
+        }
+
+        function removeFromCart(idx) {
+            shoppingCart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function loadShoppingMission() {
+            const mission = SHOPPING_MISSIONS[currentShoppingIdx];
+            document.getElementById('shopping-budget').innerText = `Rp ${mission.budget.toLocaleString('id-ID')}`;
+            document.getElementById('shopping-scenario-text').innerText = `Misi ${currentShoppingIdx + 1}: ${mission.scenario}`;
+            
+            document.getElementById('product-list').innerHTML = mission.products.map(p => `
+                <div class="bg-white/95 backdrop-blur-md p-3 rounded-2xl border shadow-sm flex flex-col gap-2 transition-transform hover:-translate-y-1">
+                    <img src="${p.img}" class="h-24 w-full object-cover rounded-xl" alt="${p.name}">
+                    <span class="font-bold text-xs text-slate-800">${p.name}</span>
+                    <div class="flex justify-between items-center mt-auto pt-2">
+                        <span class="text-emerald-600 font-black text-sm">Rp ${p.price.toLocaleString('id-ID')}</span>
+                        <button onclick="addToCart('${p.id}', '${p.name}', ${p.price})" class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg hover:bg-emerald-500 hover:text-white transition-colors"><i data-lucide="plus" class="w-4 h-4 font-bold"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateCartUI();
+        }
+
+        function checkoutShopping() {
+            const mission = SHOPPING_MISSIONS[currentShoppingIdx];
+            const result = mission.evaluate(shoppingCart);
+            
+            document.getElementById('feedback-title').innerText = result.title;
+            document.getElementById('feedback-message').innerText = result.msg;
+            
+            const btn = document.getElementById('shopping-feedback-btn');
+            if (result.pass) {
+                score += 15; // 15 Poin per misi (total 45)
+                document.getElementById('feedback-icon').innerHTML = '<div class="bg-emerald-100 p-4 rounded-full"><i data-lucide="check-circle-2" class="w-16 h-16 text-emerald-500 mx-auto"></i></div>';
+                btn.onclick = nextShoppingMission;
+                btn.innerText = "Lanjut";
+                btn.className = "bg-slate-900 hover:bg-emerald-600 text-white px-10 py-3 rounded-full font-bold shadow-lg transition-colors";
+            } else {
+                document.getElementById('feedback-icon').innerHTML = '<div class="bg-red-100 p-4 rounded-full"><i data-lucide="x-circle" class="w-16 h-16 text-red-500 mx-auto"></i></div>';
+                btn.onclick = () => document.getElementById('shopping-feedback').classList.add('hidden');
+                btn.innerText = "Coba Lagi";
+                btn.className = "bg-red-500 hover:bg-red-600 text-white px-10 py-3 rounded-full font-bold shadow-lg transition-colors";
+            }
+            
+            document.getElementById('shopping-feedback').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function nextShoppingMission() {
+            document.getElementById('shopping-feedback').classList.add('hidden');
+            currentShoppingIdx++;
+            if (currentShoppingIdx < SHOPPING_MISSIONS.length) {
+                shoppingCart = [];
+                loadShoppingMission();
+            } else {
+                showScreen('result');
+            }
+        }
+
+        function loadQuiz() {
+            const q = QUIZ_BANGGA[currentBanggaIdx];
+            document.getElementById('quiz-question').innerText = `(${currentBanggaIdx + 1}/10) ${q.question}`;
+            document.getElementById('quiz-options').innerHTML = q.options.map((o, i) => `
+                <button onclick="checkQuiz(${i})" class="p-3 border-2 rounded-2xl text-left font-bold text-sm hover:bg-slate-50 transition-all border-slate-200 shadow-sm hover:-translate-y-1">
+                    ${o}
+                </button>
+            `).join('');
+            document.getElementById('quiz-options').classList.remove('hidden');
+            document.getElementById('quiz-explanation').classList.add('hidden');
+        }
+
+        function checkQuiz(idx) {
+            const q = QUIZ_BANGGA[currentBanggaIdx];
+            if (idx === q.correct) {
+                score += 10;
+                document.getElementById('mission-score-quiz').innerText = score;
+                document.getElementById('explanation-text').innerHTML = `<span class="text-green-300 font-black block mb-1 text-lg">Jawaban Tepat!</span> ${q.explanation}`;
+            } else {
+                document.getElementById('explanation-text').innerHTML = `<span class="text-red-300 font-black block mb-1 text-lg">Jawaban Keliru!</span> ${q.explanation}`;
+            }
+            document.getElementById('quiz-options').classList.add('hidden');
+            document.getElementById('quiz-explanation').classList.remove('hidden');
+        }
+
+        function nextQuestion() { 
+            currentBanggaIdx++;
+            if (currentBanggaIdx < QUIZ_BANGGA.length) {
+                loadQuiz();
+            } else {
+                showScreen('result'); 
+            }
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const icons = [document.getElementById('music-icon'), document.getElementById('music-icon-start')].filter(Boolean);
+            
+            if (isMusicPlaying) {
+                audio.pause();
+                icons.forEach(icon => icon.setAttribute('data-lucide', 'volume-x'));
+            } else {
+                audio.play().catch(e => console.log("Audio interaction required"));
+                icons.forEach(icon => icon.setAttribute('data-lucide', 'volume-2'));
+            }
+            isMusicPlaying = !isMusicPlaying;
+            lucide.createIcons();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        window.onload = () => { lucide.createIcons(); };
+    </script>
+</body>
+</html>
